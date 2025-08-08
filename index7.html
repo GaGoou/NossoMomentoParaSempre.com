@@ -1,0 +1,308 @@
+<!DOCTYPE html> 
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Caça ao Tesouro 🏴‍☠️</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f9d976, #f39f86);
+      min-height: 100vh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      color: #3e1f0d;
+      position: relative;
+      overflow: hidden;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      text-shadow: 1px 1px 2px #a55e00;
+    }
+    #game-board {
+      display: grid;
+      grid-template-columns: repeat(5, 70px);
+      grid-template-rows: repeat(5, 70px);
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    .cell {
+      width: 70px;
+      height: 70px;
+      background: #fff3c4;
+      border: 2px solid #cfa65e;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: 0 3px 5px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      user-select: none;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .cell:hover {
+      background: #ffe97d;
+      transform: scale(1.1);
+    }
+    .found {
+      background: #4caf50 !important;
+      color: white;
+      cursor: default;
+      box-shadow: 0 0 15px 4px #4caf5070;
+      transform: scale(1.2);
+    }
+    .miss {
+      background: #d9534f !important;
+      color: white;
+      cursor: default;
+      opacity: 0.8;
+    }
+    #message {
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      min-height: 1.5rem;
+      text-align: center;
+      font-weight: 600;
+      text-shadow: 1px 1px 2px #fff9d6;
+    }
+    #rewards {
+      background: #fffbe7;
+      border: 2px solid #f9d976;
+      border-radius: 12px;
+      padding: 1rem 2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 0 10px 3px #f9d976aa;
+      color: #a57d00;
+      font-weight: 700;
+      font-size: 1.25rem;
+      display: none;
+      user-select: none;
+      text-align: center;
+    }
+    button {
+      background: #3e1f0d;
+      border: none;
+      color: #f9d976;
+      padding: 0.7rem 1.5rem;
+      font-size: 1.1rem;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px #a57d27;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #6a3e00;
+      box-shadow: 0 6px 15px #cfa65e;
+    }
+    /* Modal styles */
+    #start-modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    #start-modal .modal-content {
+      background: #fffbe7;
+      padding: 2rem 3rem;
+      border-radius: 15px;
+      text-align: center;
+      box-shadow: 0 0 20px #f9d976aa;
+      color: #a57d00;
+      max-width: 320px;
+    }
+    #start-modal .modal-content h2 {
+      margin-bottom: 1rem;
+    }
+    #start-modal .modal-content p {
+      margin-bottom: 2rem;
+      font-size: 1.15rem;
+    }
+
+    /* Surpresa Modal */
+    #surprise-modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1100;
+    }
+    #surprise-modal .modal-content {
+      background: white;
+      padding: 2rem;
+      border-radius: 15px;
+      text-align: center;
+      max-width: 400px;
+      box-shadow: 0 0 30px 5px gold;
+      position: relative;
+    }
+    #surprise-modal img {
+      max-width: 100%;
+      border-radius: 15px;
+      margin-bottom: 1rem;
+    }
+    #surprise-modal button {
+      background: #4caf50;
+      color: white;
+      padding: 0.7rem 1.5rem;
+      font-size: 1.1rem;
+      border-radius: 25px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 10px #388e3c;
+      transition: background 0.3s;
+    }
+    #surprise-modal button:hover {
+      background: #2e7d32;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Caça ao Tesouro 🏴‍☠️</h1>
+  <div id="message"></div>
+  <div id="rewards"></div>
+  <div id="game-board"></div>
+  <button id="restart-btn">Reiniciar Jogo</button>
+
+  <!-- Modal de início -->
+  <div id="start-modal">
+    <div class="modal-content">
+      <h2>Recompensa Especial!</h2>
+      <p>Se você encontrar o tesouro, ganhará <strong>uma surpresa</strong> especial 😏🤫! 🍀</p>
+      <button id="start-btn">Começar o Jogo</button>
+    </div>
+  </div>
+
+  <!-- Modal Surpresa -->
+  <div id="surprise-modal">
+    <div class="modal-content">
+      <img src="https://i.postimg.cc/tJ1kTPLf/foto-da-surpresa2.jpg" alt="Surpresa do Tesouro" />
+      <h2>🎉 Parabéns! Você encontrou o tesouro! 🎉</h2>
+      <button id="close-surprise">Fechar</button>
+    </div>
+  </div>
+
+  <script>
+    const boardSize = 5;
+    const totalCells = boardSize * boardSize;
+    const maxErrors = 15; 
+
+    const gameBoard = document.getElementById('game-board');
+    const message = document.getElementById('message');
+    const rewards = document.getElementById('rewards');
+    const restartBtn = document.getElementById('restart-btn');
+
+    const startModal = document.getElementById('start-modal');
+    const startBtn = document.getElementById('start-btn');
+
+    const surpriseModal = document.getElementById('surprise-modal');
+    const closeSurpriseBtn = document.getElementById('close-surprise');
+
+    let treasureIndex;
+    let attempts;
+    let coins = 0; 
+    let errors;
+
+    function startGame() {
+      gameBoard.innerHTML = '';
+      attempts = 0;
+      errors = 0;
+      message.textContent = `Encontre o tesouro! Você tem ${maxErrors} chances de erro.`;
+      rewards.style.display = 'none';
+
+      treasureIndex = Math.floor(Math.random() * totalCells);
+
+      for(let i=0; i < totalCells; i++) {
+        const cell = document.createElement('div');
+        cell.classList.add('cell');
+        cell.dataset.index = i;
+        cell.addEventListener('click', handleCellClick);
+        gameBoard.appendChild(cell);
+      }
+    }
+
+    function handleCellClick(e) {
+      const cell = e.currentTarget;
+      const index = parseInt(cell.dataset.index);
+
+      if (cell.classList.contains('found') || cell.classList.contains('miss')) return;
+
+      attempts++;
+
+      if(index === treasureIndex) {
+        cell.classList.add('found');
+        cell.textContent = '💎';
+        message.textContent = `Parabéns! Você encontrou o tesouro em ${attempts} tentativa${attempts > 1 ? 's' : ''}! 🏆`;
+
+        const rewardCoins = 10;
+        coins += rewardCoins;
+        rewards.innerHTML = `🎉 Você ganhou <strong>${rewardCoins} moedas de ouro</strong>! Total: <strong>${coins}</strong> 💰`;
+        rewards.style.display = 'block';
+
+        disableBoard();
+
+        // Mostrar a surpresa
+        surpriseModal.style.display = 'flex';
+      } else {
+        errors++;
+        cell.classList.add('miss');
+        cell.textContent = '❌';
+
+        if(errors >= maxErrors) {
+          message.textContent = `Suas ${maxErrors} chances acabaram! Fim de jogo.`;
+          revealTreasure();
+          disableBoard();
+        } else {
+          message.textContent = `Errado! Você tem mais ${maxErrors - errors} chance${maxErrors - errors > 1 ? 's' : ''}. Tentativas: ${attempts}`;
+        }
+      }
+    }
+
+    function revealTreasure() {
+      const treasureCell = document.querySelector(`.cell[data-index='${treasureIndex}']`);
+      if(treasureCell && !treasureCell.classList.contains('found')) {
+        treasureCell.classList.add('found');
+        treasureCell.textContent = '💎';
+      }
+    }
+
+    function disableBoard() {
+      const cells = document.querySelectorAll('.cell');
+      cells.forEach(cell => {
+        cell.removeEventListener('click', handleCellClick);
+        cell.style.cursor = 'default';
+      });
+    }
+
+    restartBtn.addEventListener('click', () => {
+      rewards.style.display = 'none';
+      surpriseModal.style.display = 'none';
+      startModal.style.display = 'flex';
+      gameBoard.innerHTML = '';
+      message.textContent = '';
+    });
+
+    startBtn.addEventListener('click', () => {
+      startModal.style.display = 'none';
+      startGame();
+    });
+
+    closeSurpriseBtn.addEventListener('click', () => {
+      surpriseModal.style.display = 'none';
+    });
+
+  </script>
+
+</body>
+</html>

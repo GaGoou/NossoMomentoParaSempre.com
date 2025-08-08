@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quiz: O Que o Outro Escolheria? 💖</title>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0; padding: 0; box-sizing: border-box;
+      font-family: 'Quicksand', sans-serif;
+      user-select: none;
+    }
+    body {
+      background: linear-gradient(to bottom right, #ffe0f0, #fad1e6);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+      color: #b2006b;
+    }
+    header {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.5rem, 5vw, 3.5rem);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+    main {
+      background: #fff0f5;
+      border-radius: 20px;
+      box-shadow: 0 5px 20px rgba(178,0,107,0.2);
+      max-width: 450px;
+      width: 100%;
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .question {
+      font-weight: 600;
+      font-size: 1.25rem;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .option {
+      background: #f9d6e4;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .option:hover {
+      background: #f7b4cf;
+    }
+    .option.selected {
+      border-color: #b2006b;
+      background: #e88fb7;
+      color: white;
+    }
+    button {
+      align-self: center;
+      padding: 0.8rem 2rem;
+      font-size: 1.1rem;
+      border: none;
+      border-radius: 30px;
+      background: #b2006b;
+      color: white;
+      cursor: pointer;
+      transition: background 0.3s;
+      user-select: none;
+    }
+    button:disabled {
+      background: #d4a6bf;
+      cursor: not-allowed;
+    }
+    .answer-reveal {
+      background: #fde6f0;
+      border: 2px dashed #b2006b;
+      border-radius: 12px;
+      padding: 0.8rem 1rem;
+      color: #b2006b;
+      font-style: italic;
+      margin-top: 0.5rem;
+    }
+    .score {
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #b2006b;
+    }
+    .final-answers {
+      background: #fff0f5;
+      border-radius: 15px;
+      padding: 1rem;
+      border: 2px solid #b2006b;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    .final-answers div {
+      margin-bottom: 0.8rem;
+      font-size: 1rem;
+    }
+    .correct {
+      color: green;
+      font-weight: 700;
+    }
+    .incorrect {
+      color: red;
+      font-weight: 700;
+    }
+    @media (max-width: 480px) {
+      main {
+        padding: 1.5rem 1rem;
+      }
+      .question {
+        font-size: 1.1rem;
+      }
+      button {
+        width: 100%;
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>Quiz: O Que o Outro Escolheria? 💖</header>
+
+  <main id="quiz-container">
+    <!-- Perguntas via JS -->
+  </main>
+
+  <script>
+    const quizData = [
+      {
+        question: "Qual meu hobby favorito?",
+        options: ["Jogar videogame", "Ler livros", "Cozinhar", "Praticar esportes"],
+        otherAnswer: 3 // D
+      },
+      {
+        question: "Qual meu prato preferido?",
+        options: ["Pizza", "Churrasco", "Lasanha", "Sushi"],
+        otherAnswer: 3 // D
+      },
+      {
+        question: "Qual minha cor favorita?",
+        options: ["Azul", "Preto", "Verde", "Vermelho"],
+        otherAnswer: 0 // A
+      },
+      {
+        question: "Qual meu filme preferido?",
+        options: ["Ação", "Comédia", "Romance", "Terror"],
+        otherAnswer: 1 // B
+      },
+      {
+        question: "Qual minha estação do ano preferida?",
+        options: ["Verão", "Inverno", "Primavera", "Outono"],
+        otherAnswer: 0 // A
+      },
+      {
+        question: "Qual meu estilo musical favorito?",
+        options: ["Rock", "Pop", "Sertanejo", "Eletrônica", "Rock e Eletrônica"],
+        otherAnswer: 4 // E
+      },
+      {
+        question: "Qual minha bebida favorita?",
+        options: ["Cerveja", "Refrigerante", "Suco natural", "Café"],
+        otherAnswer: 0 // A
+      },
+      {
+        question: "Qual meu time do coração?",
+        options: ["Flamengo", "Corinthians", "Palmeiras", "Outro"],
+        otherAnswer: 1 // B
+      },
+      {
+        question: "Qual meu maior sonho?",
+        options: ["Viajar o mundo", "Ter uma família", "Ser famoso", "Abrir meu negócio", "Você","Com Certeza voçê"],
+        otherAnswer: 4 // E
+      },
+      {
+        question: "Qual meu lugar preferido para relaxar?",
+        options: ["Praia", "Montanha", "Casa", "Parque"],
+        otherAnswer: 0 // A
+      }
+    ];
+
+    const container = document.getElementById('quiz-container');
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedOption = null;
+
+    // Para guardar as escolhas do usuário para mostrar depois
+    const userAnswers = [];
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      container.innerHTML = `
+        <div class="question">${q.question}</div>
+        <div class="options">
+          ${q.options.map((opt, i) => `<div class="option" data-index="${i}">${String.fromCharCode(65+i)}) ${opt}</div>`).join('')}
+        </div>
+        <button id="confirm-btn" disabled>Confirmar</button>
+      `;
+
+      selectedOption = null;
+      const optionsEls = container.querySelectorAll('.option');
+      const btnConfirm = container.querySelector('#confirm-btn');
+
+      optionsEls.forEach(opt => {
+        opt.addEventListener('click', () => {
+          optionsEls.forEach(o => o.classList.remove('selected'));
+          opt.classList.add('selected');
+          selectedOption = parseInt(opt.dataset.index);
+          btnConfirm.disabled = false;
+        });
+      });
+
+      btnConfirm.addEventListener('click', () => {
+        showAnswer();
+      });
+    }
+
+    function showAnswer() {
+      const q = quizData[currentQuestion];
+      const isCorrect = selectedOption === q.otherAnswer;
+      if (isCorrect) score++;
+
+      userAnswers[currentQuestion] = selectedOption;
+
+      container.querySelector('#confirm-btn').remove();
+
+      container.querySelector('.options').insertAdjacentHTML('beforeend', `
+        <div class="answer-reveal">
+          Minha resposta: <strong>${String.fromCharCode(65+q.otherAnswer)}) ${q.options[q.otherAnswer]}</strong><br/>
+          Você ${isCorrect ? 'acertou! ❤️' : 'errou 😢'}
+        </div>
+        <button id="next-btn">${currentQuestion < quizData.length - 1 ? 'Próxima' : 'Ver Resultado'}</button>
+      `);
+
+      document.getElementById('next-btn').addEventListener('click', () => {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+          loadQuestion();
+        } else {
+          showResult();
+        }
+      });
+    }
+
+    function showResult() {
+      let resultHTML = `<div class="score">Você acertou ${score} de ${quizData.length} escolhas! 💖</div>`;
+      resultHTML += '<div class="final-answers"><h3>Resumo das Respostas:</h3>';
+
+      quizData.forEach((q, i) => {
+        const userAnswer = userAnswers[i];
+        const isCorrect = userAnswer === q.otherAnswer;
+        resultHTML += `
+          <div>
+            <strong>Pergunta ${i+1}:</strong> ${q.question}<br/>
+            Sua resposta: ${userAnswer != null ? String.fromCharCode(65 + userAnswer) + ') ' + q.options[userAnswer] : 'Sem resposta'}<br/>
+            Resposta correta: <span class="correct">${String.fromCharCode(65 + q.otherAnswer)}) ${q.options[q.otherAnswer]}</span><br/>
+            Resultado: <span class="${isCorrect ? 'correct' : 'incorrect'}">${isCorrect ? 'Acertou' : 'Errou'}</span>
+          </div>
+        `;
+      });
+
+      resultHTML += '</div><button id="restart-btn">Jogar Novamente</button>';
+
+      container.innerHTML = resultHTML;
+
+      const btnRestart = container.querySelector('#restart-btn');
+      btnRestart.addEventListener('click', () => {
+        currentQuestion = 0;
+        score = 0;
+        userAnswers.length = 0;
+        loadQuestion();
+      });
+    }
+
+    loadQuestion();
+  </script>
+
+</body>
+</html>
